@@ -31,9 +31,11 @@ const cards=()=>$('cards').replaceChildren(...front().map(a=>{const p=of(a.id)[0
 /* photos page */
 let sport='All',shown=[],seq=[],cur=0,last=null,here='',max=60;
 const cover=a=>of(a.id)[0];
+/* filters: these sports get their own button, everything else goes under Other */
+const own=['American football','GAA','Basketball','Rugby','Boxing and MMA'],kind=a=>own.includes(a.sport)?a.sport:'Other';
 const grid=()=>{const all=albums(),a=all.find(x=>x.id===here),head=document.querySelector('.phead');head.classList.toggle('in',!!a);$('back').hidden=!a;$('pick').hidden=!!a;
- if(!a){here='';const sports=['All',...new Set(all.map(x=>x.sport))];if(!sports.includes(sport))sport='All';
-  $('ptitle').textContent='Photos';const list=all.filter(x=>sport==='All'||x.sport===sport);$('psub').textContent=`${list.length} galleries, ${count(list.reduce((n,x)=>n+of(x.id).length,0))}`;
+ if(!a){here='';const sports=['All',...new Set(all.map(kind).filter(k=>k!=='Other')),...(all.some(x=>kind(x)==='Other')?['Other']:[])];if(!sports.includes(sport))sport='All';
+  $('ptitle').textContent='Photos';const list=all.filter(x=>sport==='All'||kind(x)===sport);$('psub').textContent=`${list.length} galleries, ${count(list.reduce((n,x)=>n+of(x.id).length,0))}`;
   $('pick').replaceChildren(...sports.map(t=>{const b=el('button',{type:'button',textContent:t,onclick:()=>{sport=t;grid()}});b.setAttribute('aria-pressed',t===sport);return b}));
   $('albums').replaceChildren(el('div',{className:'gals'},...list.map(x=>{const p=cover(x);return el('a',{href:'#album-'+x.id},el('img',{src:p.s,alt:p.alt||'',loading:'lazy'}),el('b',{textContent:x.title}),el('span',{textContent:[x.sport,month(x.date),x.link?'full album inside':count(of(x.id).length)].filter(Boolean).join(', ')}))})));return}
  const ps=of(a.id);shown=ps.map(p=>({p,a}));$('ptitle').textContent=a.title;$('psub').textContent=[a.sport,month(a.date),count(ps.length)].filter(Boolean).join(', ');
@@ -72,8 +74,9 @@ addEventListener('hashchange',()=>route(false));
 
 /* brief */
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
-const write=()=>{const n=[...document.querySelectorAll('#brief input:checked')].map(x=>x.value),v=i=>$(i).value.trim(),sp=v('sport'),w=v('when'),who=v('who'),more=v('more');
- const s={'Something else':'',GAA:' for GAA',Rugby:' for rugby',Basketball:' for basketball','Boxing or MMA':' for boxing or MMA'}[sp]??` for ${sp}`;
+const write=()=>{const v=i=>$(i).value.trim();$('l-need').hidden=!$('n-other').checked;$('l-sport').hidden=$('sport').value!=='Other';
+ const n=[...document.querySelectorAll('#brief input:checked')].map(x=>x.id==='n-other'?v('otherneed')||'something else':x.value),sp=v('sport'),w=v('when'),who=v('who'),more=v('more');
+ const s={Other:v('othersport')?` for ${v('othersport')}`:'',GAA:' for GAA',Rugby:' for rugby',Basketball:' for basketball','Boxing or MMA':' for boxing or MMA'}[sp]??` for ${sp}`;
  $('out').textContent=`Hi Dylan,\n\nI'm looking for ${n.length?list(n):'some help'}${s}.${w?`\nWhen: ${w}`:''}${more?`\n\n${more}`:''}\n\nThanks${who?`,\n${who}`:''}`;
  $('mailme').href=`mailto:coyledylan71@gmail.com?subject=${encodeURIComponent('Sports media enquiry'+(who?' from '+who:''))}&body=${encodeURIComponent($('out').textContent)}`};
 for(const t of['input','change'])$('brief').addEventListener(t,write);$('brief').addEventListener('submit',e=>e.preventDefault());write();
