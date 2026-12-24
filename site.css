@@ -117,3 +117,7 @@ dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-
 @media(max-width:600px){.wins{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 18px}.ic{height:88px}.ic img[src*="vipers"]{height:68px}.ic svg{height:62px;width:62px}.wins b{font-size:48px;margin-top:12px}}
 .addr{display:block;color:var(--ink);font-size:18px}
 .packs{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;padding:22px 0 6px}.packs p{flex:1 1 100%;font-weight:600}
+/* keep the opening button clear of the album tiles at every screen height */
+@media(min-width:1081px){.say{top:auto;bottom:164px}.say h1{font-size:min(clamp(110px,16vw,250px),23svh)}}
+@media(min-width:1081px) and (max-height:760px){.say{bottom:88px}.cards{margin-top:-60px}.dots{bottom:80px}.say h1{font-size:clamp(100px,21svh,160px)}.say p{margin-bottom:18px}}
+@media(min-width:1001px) and (max-width:1080px){.cards{margin-top:-70px}}
